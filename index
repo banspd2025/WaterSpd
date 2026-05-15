@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบน้ำประปาหมู่บ้าน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --primary:#0d6efd;--primary-dark:#0a58ca;--accent:#06b6d4;
+  --success:#10b981;--warning:#f59e0b;--danger:#ef4444;
+  --bg:#f0f4ff;--sidebar-bg:#0f172a;--card-bg:#fff;
+  --text:#1e293b;--muted:#64748b;--border:#e2e8f0;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --radius:12px;--font:'Sarabun',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* LOGIN */
+#loginPage{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#1e3a5f,#0f172a);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+.login-card{background:#fff;border-radius:16px;padding:36px 32px;width:100%;max-width:400px;box-shadow:0 25px 50px rgba(0,0,0,.4);}
+.login-logo{text-align:center;margin-bottom:24px;}
+.login-logo .ico{font-size:2.5rem;display:block;margin-bottom:8px;}
+.login-logo h1{font-size:1.2rem;font-weight:700;}
+.login-logo p{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.lf-group{margin-bottom:14px;}
+.lf-group label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.lf-wrap{position:relative;}
+.lf-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.85rem;}
+.lf-wrap input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px 9px 34px;font-size:.9rem;font-family:var(--font);outline:none;transition:border-color .2s;}
+.lf-wrap input:focus{border-color:var(--primary);}
+.btn-login{width:100%;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:10px;font-size:.95rem;font-weight:700;font-family:var(--font);cursor:pointer;margin-top:4px;transition:background .2s;}
+.btn-login:hover{background:var(--primary-dark);}
+.login-err{color:var(--danger);font-size:.8rem;min-height:20px;text-align:center;margin-top:4px;}
+.login-hints{margin-top:16px;padding:12px;background:#f8fafc;border-radius:8px;}
+.login-hints p{font-size:.72rem;color:var(--muted);margin-bottom:6px;font-weight:600;}
+.hint-row{display:flex;justify-content:space-between;font-size:.7rem;padding:3px 0;border-bottom:1px solid var(--border);}
+.hint-row:last-child{border-bottom:none;}
+.ra{color:#7c3aed;font-weight:700;}
+.rr{color:#0891b2;font-weight:700;}
+.rv{color:#059669;font-weight:700;}
+
+/* APP */
+#app{display:none;flex:1;}
+#sidebar{width:240px;background:var(--sidebar-bg);color:#94a3b8;min-height:100vh;display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:transform .3s;}
+.sb-brand{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-brand h1{font-size:1rem;font-weight:700;color:#fff;line-height:1.3;}
+.sb-brand p{font-size:.75rem;color:var(--accent);margin-top:2px;}
+.sb-brand .ico{font-size:1.4rem;margin-bottom:4px;}
+.sb-user{padding:10px 16px;background:rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.07);}
+.sb-user .uname{font-size:.8rem;font-weight:600;color:#e2e8f0;}
+.sb-user .ubadge{display:inline-block;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:999px;margin-top:2px;}
+.ba{background:#7c3aed;color:#fff;}
+.br{background:#0891b2;color:#fff;}
+.bv{background:#059669;color:#fff;}
+nav{flex:1;padding:10px 0;overflow-y:auto;}
+.nl{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#475569;padding:10px 20px 3px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;font-size:.875rem;border-left:3px solid transparent;transition:all .2s;}
+.ni:hover{background:rgba(255,255,255,.06);color:#e2e8f0;}
+.ni.act{background:rgba(59,130,246,.15);color:#fff;border-left-color:#3b82f6;}
+.ni.off{opacity:.3;pointer-events:none;}
+.ni i{width:18px;text-align:center;font-size:.9rem;}
+.ni .nbadge{margin-left:auto;background:var(--danger);color:#fff;font-size:.65rem;padding:1px 6px;border-radius:999px;font-weight:700;}
+.sb-logout{display:flex;align-items:center;gap:6px;padding:8px 20px;font-size:.78rem;color:#94a3b8;cursor:pointer;border-top:1px solid rgba(255,255,255,.07);transition:color .2s;}
+.sb-logout:hover{color:#ef4444;}
+.sb-foot{padding:8px 20px;font-size:.68rem;color:#475569;}
+
+#main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.tb-left{display:flex;align-items:center;gap:12px;}
+.tb-title{font-size:1rem;font-weight:600;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-role{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;}
+.tb-role.ra{background:#ede9fe;color:#7c3aed;}
+.tb-role.rr{background:#cffafe;color:#0891b2;}
+.tb-role.rv{background:#d1fae5;color:#059669;}
+#searchBox{border:1px solid var(--border);border-radius:8px;padding:6px 12px 6px 30px;font-size:.85rem;font-family:var(--font);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z'/%3E%3C/svg%3E") 7px center/16px no-repeat;width:190px;outline:none;transition:all .2s;}
+#searchBox:focus{border-color:var(--primary);background-color:#fff;width:240px;}
+.btn-menu{display:none;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text);}
+.content{padding:24px;flex:1;}
+
+/* PAGES */
+.page{display:none;animation:fi .25s;}
+.page.act{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.ph h2{font-size:1.2rem;font-weight:700;}
+.ph p{font-size:.8rem;color:var(--muted);margin-top:2px;}
+
+/* CARDS */
+.card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);overflow:hidden;}
+.ch{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:.9rem;}
+.cb{padding:18px;}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;margin-bottom:20px;}
+.sc{background:var(--card-bg);border-radius:var(--radius);padding:16px;border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;}
+.si{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.si.bl{background:#dbeafe;color:var(--primary);}
+.si.gr{background:#d1fae5;color:var(--success);}
+.si.am{background:#fef3c7;color:var(--warning);}
+.si.rd{background:#fee2e2;color:var(--danger);}
+.si.cy{background:#cffafe;color:#0891b2;}
+.si.pu{background:#ede9fe;color:#7c3aed;}
+.sl{font-size:.76rem;color:var(--muted);margin-bottom:2px;}
+.sv{font-size:1.35rem;font-weight:700;}
+.ss{font-size:.68rem;color:var(--muted);margin-top:1px;}
+
+/* TABLE */
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.84rem;}
+thead tr{background:#f8fafc;}
+th{padding:9px 11px;text-align:left;font-weight:600;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--border);}
+td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#f8fafc;}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:600;}
+.bs{background:#d1fae5;color:#065f46;}
+.bd{background:#fee2e2;color:#991b1b;}
+.bw{background:#fef3c7;color:#92400e;}
+.bi{background:#dbeafe;color:#1e40af;}
+.bg{background:#f1f5f9;color:#475569;}
+.bp{background:#ede9fe;color:#5b21b6;}
+.bc{background:#cffafe;color:#0e7490;}
+
+/* FORMS */
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.fgroup{display:flex;flex-direction:column;gap:4px;}
+.fgroup.full{grid-column:1/-1;}
+.fgroup label{font-size:.78rem;font-weight:600;color:var(--muted);}
+.fgroup input,.fgroup select,.fgroup textarea{border:1px solid var(--border);border-radius:8px;padding:8px 11px;font-size:.875rem;font-family:var(--font);color:var(--text);background:#fff;outline:none;transition:border-color .2s;}
+.fgroup input:focus,.fgroup select:focus{border-color:var(--primary);}
+.fgroup input[readonly]{background:#f8fafc;color:var(--muted);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:8px;font-size:.875rem;font-family:var(--font);font-weight:600;cursor:pointer;border:none;transition:all .2s;}
+.btn:hover{transform:translateY(-1px);}
+.bp2{background:var(--primary);color:#fff;}
+.bp2:hover{background:var(--primary-dark);}
+.bsuc{background:var(--success);color:#fff;}
+.bsuc:hover{background:#059669;}
+.bdng{background:var(--danger);color:#fff;}
+.bout{background:#fff;color:var(--text);border:1px solid var(--border);}
+.bout:hover{background:var(--bg);}
+.bsm{padding:5px 9px;font-size:.75rem;}
+.bic{padding:5px 7px;}
+.dflex{display:flex;gap:6px;flex-wrap:wrap;}
+
+/* MODAL */
+.mb{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;}
+.mb.show{display:flex;}
+.mbox{background:#fff;border-radius:14px;box-shadow:0 25px 50px rgba(0,0,0,.2);width:100%;max-width:540px;max-height:90vh;overflow-y:auto;animation:mi .25s;}
+@keyframes mi{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.mh{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.mh h3{font-size:1rem;font-weight:700;}
+.mc{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);padding:3px;border-radius:4px;}
+.mc:hover{background:var(--bg);}
+.mbody{padding:20px;}
+.mfoot{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+
+/* CALC BOX */
+.cbox{background:linear-gradient(135deg,#1e40af,#0d6efd);border-radius:10px;padding:14px;color:#fff;margin-top:12px;}
+.cbox .cr{display:flex;justify-content:space-between;padding:3px 0;font-size:.85rem;}
+.cbox .ct{border-top:1px solid rgba(255,255,255,.3);margin-top:7px;padding-top:7px;font-weight:700;font-size:.95rem;}
+
+/* ALERTS */
+#alerts{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.alert{padding:11px 15px;border-radius:10px;font-size:.875rem;box-shadow:0 4px 20px rgba(0,0,0,.15);display:flex;align-items:center;gap:9px;min-width:270px;animation:asi .3s;border-left:4px solid;}
+@keyframes asi{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.alert.ok{background:#f0fdf4;border-color:var(--success);color:#065f46;}
+.alert.err{background:#fef2f2;border-color:var(--danger);color:#991b1b;}
+.alert.warn{background:#fffbeb;border-color:var(--warning);color:#92400e;}
+
+/* LOADING */
+.lov{position:fixed;inset:0;background:rgba(15,23,42,.4);display:none;align-items:center;justify-content:center;z-index:9000;}
+.lov.show{display:flex;}
+.lbox{background:#fff;border-radius:12px;padding:26px 34px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+.spin{width:38px;height:38px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* MISC */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.mt12{margin-top:12px;}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);}
+.empty i{font-size:2.2rem;margin-bottom:8px;display:block;opacity:.4;}
+.mono{font-family:'Courier New',monospace;}
+.cc{position:relative;height:220px;}
+.info-box{padding:11px;border-radius:8px;font-size:.8rem;}
+
+@media(max-width:768px){
+  #sidebar{transform:translateX(-100%);}
+  #sidebar.open{transform:translateX(0);}
+  #main{margin-left:0;}
+  .btn-menu{display:block;}
+  .sg{grid-template-columns:1fr 1fr;}
+  #searchBox{width:130px;}
+  .content{padding:14px;}
+  .grid2{grid-template-columns:1fr;}
+}
+@media(max-width:480px){
+  .sg{grid-template-columns:1fr;}
+  .ph{flex-direction:column;align-items:flex-start;}
+}
+@media print{
+  #loginPage,#sidebar,.topbar,.ph .btn,.btn-sm,.btn-menu{display:none!important;}
+  #main{margin-left:0;}
+  .content{padding:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="ico">💧</span>
+      <h1>ระบบน้ำประปาหมู่บ้านสันป่าแดง</h1>
+      <p>Water Billing Management System</p>
+    </div>
+    <div class="lf-group">
+      <label>ชื่อผู้ใช้งาน</label>
+      <div class="lf-wrap">
+        <i class="fa-solid fa-user"></i>
+        <input type="text" id="lUser" placeholder="กรอกชื่อผู้ใช้" autocomplete="username">
+      </div>
+    </div>
+    <div class="lf-group">
+      <label>รหัสผ่าน</label>
+      <div class="lf-wrap">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="lPass" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+    </div>
+    <div class="login-err" id="lErr"></div>
+    <button class="btn-login" onclick="doLogin()">
+      <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
+    </button>
+    <div class="login-hints">
+      <p>บัญชีเริ่มต้น (เปลี่ยนรหัสผ่านหลังใช้งาน)</p>
+      <div class="hint-row"><span class="ra">admin</span><span>admin1234</span><span>ผู้ดูแลระบบ</span></div>
+      <div class="hint-row"><span class="rr">recorder1</span><span>record1234</span><span>เจ้าหน้าที่บันทึก</span></div>
+      <div class="hint-row"><span class="rv">viewer1</span><span>view1234</span><span>ดูข้อมูลอย่างเดียว</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div id="sidebar">
+  <div class="sb-brand">
+    <div class="ico">💧</div>
+    <h1 id="vName">ระบบน้ำประปาหมู่บ้าน</h1>
+    <p>Water Management System</p>
+  </div>
+  <div class="sb-user">
+    <div class="uname" id="sbName">-</div>
+    <span class="ubadge" id="sbBadge">-</span>
+  </div>
+  <nav>
+    <div class="nl">หลัก</div>
+    <div class="ni act" id="ni-dashboard" onclick="goPage('dashboard')"><i class="fa-solid fa-gauge-high"></i> แดชบอร์ด</div>
+    <div class="nl">ข้อมูล</div>
+    <div class="ni" id="ni-customers" onclick="goPage('customers')"><i class="fa-solid fa-users"></i> ผู้ใช้น้ำ</div>
+    <div class="ni" id="ni-usage" onclick="goPage('usage')"><i class="fa-solid fa-tachometer-alt"></i> บันทึกมิเตอร์</div>
+    <div class="nl">การเงิน</div>
+    <div class="ni" id="ni-invoices" onclick="goPage('invoices')">
+      <i class="fa-solid fa-file-invoice-dollar"></i> ใบแจ้งหนี้
+      <span class="nbadge" id="ubadge" style="display:none">0</span>
+    </div>
+    <div class="ni" id="ni-payments" onclick="goPage('payments')"><i class="fa-solid fa-money-bill-wave"></i> ชำระเงิน</div>
+    <div class="nl" id="nlAdmin">การตั้งค่า</div>
+    <div class="ni" id="ni-users" onclick="goPage('users')"><i class="fa-solid fa-user-gear"></i> จัดการผู้ใช้งาน</div>
+  </nav>
+  <div class="sb-logout" onclick="doLogout()"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</div>
+  <div class="sb-foot">MilkZaa Dev&Design</div>
+  <div class="sb-foot">v2.0 | Google Apps Script</div>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="btn-menu" onclick="document.getElementById('sidebar').classList.toggle('open')"><i class="fa-solid fa-bars"></i></button>
+      <span class="tb-title" id="pgTitle">แดชบอร์ด</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-role" id="tbRole">-</span>
+      <input type="text" id="searchBox" placeholder="ค้นหา..." oninput="handleSearch(this.value)">
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="pg-dashboard" class="page act">
+      <div class="ph">
+        <div><h2>แดชบอร์ด</h2><p id="dashMonth">-</p></div>
+        <button class="btn bout bsm" onclick="loadDashboard()"><i class="fa-solid fa-rotate-right"></i> รีเฟรช</button>
+      </div>
+      <div class="sg">
+        <div class="sc"><div class="si bl"><i class="fa-solid fa-users"></i></div><div><div class="sl">ผู้ใช้น้ำทั้งหมด</div><div class="sv" id="s1">-</div></div></div>
+        <div class="sc"><div class="si gr"><i class="fa-solid fa-coins"></i></div><div><div class="sl">รายได้เดือนนี้</div><div class="sv" id="s2">-</div></div></div>
+        <div class="sc"><div class="si am"><i class="fa-solid fa-file-invoice-dollar"></i></div><div><div class="sl">ค้างชำระ</div><div class="sv" id="s3">-</div></div></div>
+        <div class="sc"><div class="si rd"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="sl">มิเตอร์เสีย</div><div class="sv" id="s4">-</div></div></div>
+      </div>
+      <div class="sg" style="margin-bottom:20px">
+        <div class="sc" style="border-left:4px solid var(--accent)"><div class="si cy"><i class="fa-solid fa-droplet"></i></div><div><div class="sl">ค่าน้ำรวมเดือนนี้</div><div class="sv" id="s5" style="color:#0891b2">-</div></div></div>
+        <div class="sc" style="border-left:4px solid #7c3aed"><div class="si pu"><i class="fa-solid fa-wrench"></i></div><div><div class="sl">ค่าบำรุงรักษารวม</div><div class="sv" id="s6" style="color:#7c3aed">-</div></div></div>
+        <div class="sc" style="border-left:4px solid var(--success)"><div class="si gr"><i class="fa-solid fa-gauge"></i></div><div><div class="sl">หน่วยน้ำใช้เดือนนี้</div><div class="sv" id="s7" style="color:var(--success)">-</div><div class="ss">หน่วย</div></div></div>
+        <div class="sc" style="border-left:4px solid var(--warning)"><div class="si am"><i class="fa-solid fa-sack-dollar"></i></div><div><div class="sl">ยอดเรียกเก็บรวม</div><div class="sv" id="s8" style="color:var(--warning)">-</div></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-chart-bar" style="color:var(--primary);margin-right:6px"></i>การใช้น้ำ 6 เดือน (หน่วย)</span></div>
+          <div class="cb"><div class="cc"><canvas id="usageChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-circle-exclamation" style="color:var(--danger);margin-right:6px"></i>ค้างชำระล่าสุด</span></div>
+          <div class="cb" style="padding:0"><div id="unpaidList"><div class="empty"><i class="fa-solid fa-check-circle" style="color:var(--success)"></i>ไม่มีรายการค้างชำระ</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div id="pg-customers" class="page">
+      <div class="ph">
+        <div><h2>จัดการผู้ใช้น้ำ</h2><p>เพิ่ม แก้ไข หรือลบข้อมูลผู้ใช้น้ำ</p></div>
+        <button class="btn bp2" id="btnAddC" onclick="openAddCustomer()"><i class="fa-solid fa-plus"></i> เพิ่มผู้ใช้น้ำ</button>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span>รายชื่อผู้ใช้น้ำทั้งหมด</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="csearch" placeholder="ค้นหา..." oninput="filterC()" style="width:160px;border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:.8rem;font-family:var(--font);outline:none;">
+            <select id="cstatus" onchange="filterC()" style="border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:.8rem;font-family:var(--font);outline:none;">
+              <option value="">สถานะทั้งหมด</option>
+              <option value="ปกติ">ปกติ</option><option value="เสีย">เสีย</option><option value="งดใช้งาน">งดใช้งาน</option>
+            </select>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table>
+          <thead><tr><th>มิเตอร์</th><th>ชื่อ-นามสกุล</th><th>ที่อยู่</th><th>โทรศัพท์</th><th>ราคา/หน่วย</th><th>ค่าบำรุง</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <tbody id="ctable"><tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted)">กำลังโหลด...</td></tr></tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- USAGE -->
+    <div id="pg-usage" class="page">
+      <div class="ph"><div><h2>บันทึกมิเตอร์น้ำ</h2><p>กรอกเลขมิเตอร์เพื่อคำนวณการใช้น้ำ</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-pencil" style="color:var(--primary);margin-right:6px"></i>บันทึกเลขมิเตอร์</span></div>
+          <div class="cb">
+            <div class="fg">
+              <div class="fgroup"><label>รหัสมิเตอร์ *</label><select id="uMeter" onchange="onMeterChange()"><option value="">-- เลือกมิเตอร์ --</option></select></div>
+              <div class="fgroup"><label>ชื่อผู้ใช้น้ำ</label><input type="text" id="uCname" readonly></div>
+              <div class="fgroup"><label>เลขมิเตอร์ครั้งก่อน</label><input type="number" id="uLast" readonly placeholder="0"></div>
+              <div class="fgroup"><label>เลขมิเตอร์ปัจจุบัน *</label><input type="number" id="uCurrent" placeholder="กรอกเลขมิเตอร์" oninput="calcU()"></div>
+              <div class="fgroup"><label>บันทึกโดย</label><input type="text" id="uBy" value="เจ้าหน้าที่"></div>
+              <div class="fgroup"><label>หมายเหตุ</label><input type="text" id="uNote" placeholder="(ถ้ามี)"></div>
+            </div>
+            <div class="cbox" id="calcBox" style="display:none">
+              <div class="cr"><span>หน่วยที่ใช้</span><span id="cUnits">0</span></div>
+              <div class="cr"><span>ค่าน้ำ</span><span id="cWater">฿0</span></div>
+              <div class="cr"><span>ค่าบำรุง</span><span id="cMaint">฿0</span></div>
+              <div class="cr ct"><span>รวมทั้งหมด</span><span id="cTotal">฿0</span></div>
+            </div>
+            <div class="dflex mt12">
+              <button class="btn bp2" onclick="submitUsage()"><i class="fa-solid fa-save"></i> บันทึกมิเตอร์</button>
+              <button class="btn bout" onclick="clearUForm()"><i class="fa-solid fa-rotate-left"></i> ล้าง</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-history" style="color:var(--primary);margin-right:6px"></i>ประวัติบันทึกล่าสุด</span></div>
+          <div class="cb" style="padding:0"><div class="tw"><table>
+            <thead><tr><th>มิเตอร์</th><th>วันที่</th><th>ก่อน</th><th>หลัง</th><th>หน่วย</th></tr></thead>
+            <tbody id="uhistory"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">กำลังโหลด...</td></tr></tbody>
+          </table></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVOICES -->
+    <div id="pg-invoices" class="page">
+      <div class="ph">
+        <div><h2>ใบแจ้งหนี้</h2><p>สร้างและจัดการใบแจ้งหนี้ประจำเดือน</p></div>
+        <button class="btn bsuc" id="btnGenInv" onclick="openGenInvoice()"><i class="fa-solid fa-file-plus"></i> สร้างใบแจ้งหนี้</button>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <span>รายการใบแจ้งหนี้ทั้งหมด</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="invMF" onchange="filterInv()" style="border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:.8rem;font-family:var(--font);outline:none;"><option value="">เดือนทั้งหมด</option></select>
+            <select id="invSF" onchange="filterInv()" style="border:1px solid var(--border);border-radius:6px;padding:5px 9px;font-size:.8rem;font-family:var(--font);outline:none;">
+              <option value="">สถานะทั้งหมด</option><option value="paid">ชำระแล้ว</option><option value="unpaid">ค้างชำระ</option>
+            </select>
+          </div>
+        </div>
+        <div class="cb" style="padding:0"><div class="tw"><table>
+          <thead><tr><th>เลขที่</th><th>มิเตอร์</th><th>ชื่อ</th><th>เดือน</th><th>หน่วย</th><th>ค่าน้ำ</th><th>ค่าบำรุง</th><th>ยอดรวม</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <tbody id="itable"><tr><td colspan="10" style="text-align:center;padding:28px;color:var(--muted)">กำลังโหลด...</td></tr></tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div id="pg-payments" class="page">
+      <div class="ph"><div><h2>บันทึกการชำระเงิน</h2><p>บันทึกรายการรับชำระเงินค่าน้ำ</p></div></div>
+      <div class="grid2">
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-hand-holding-dollar" style="color:var(--success);margin-right:6px"></i>รายการรอชำระ</span></div>
+          <div class="cb" style="padding:0"><div class="tw"><table>
+            <thead><tr><th>ชื่อ</th><th>เดือน</th><th>ยอด (฿)</th><th>ชำระ</th></tr></thead>
+            <tbody id="pendTable"></tbody>
+          </table></div></div>
+        </div>
+        <div class="card">
+          <div class="ch"><span><i class="fa-solid fa-receipt" style="color:var(--success);margin-right:6px"></i>ประวัติการชำระ</span></div>
+          <div class="cb" style="padding:0"><div class="tw"><table>
+            <thead><tr><th>วันที่</th><th>ชื่อ</th><th>ยอด</th><th>วิธี</th></tr></thead>
+            <tbody id="payHist"></tbody>
+          </table></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS (admin) -->
+    <div id="pg-users" class="page">
+      <div class="ph">
+        <div><h2>จัดการผู้ใช้งานระบบ</h2><p>เพิ่ม แก้ไข หรือปิดใช้งานบัญชี</p></div>
+        <button class="btn bp2" onclick="openAddUser()"><i class="fa-solid fa-user-plus"></i> เพิ่มผู้ใช้งาน</button>
+      </div>
+      <div class="card">
+        <div class="ch"><span>รายชื่อผู้ใช้งานระบบ</span></div>
+        <div class="cb" style="padding:0"><div class="tw"><table>
+          <thead><tr><th>รหัส</th><th>ชื่อผู้ใช้</th><th>ชื่อแสดง</th><th>สิทธิ์</th><th>สถานะ</th><th>เข้าสู่ระบบล่าสุด</th><th>จัดการ</th></tr></thead>
+          <tbody id="utable"><tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">กำลังโหลด...</td></tr></tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="pg-search" class="page">
+      <div class="ph"><div><h2>ผลการค้นหา</h2><p id="sqText"></p></div><button class="btn bout bsm" onclick="goPage('dashboard')">กลับ</button></div>
+      <div id="sResults"></div>
+    </div>
+
+  </div>
+</div>
+</div><!-- #app -->
+
+<!-- MODAL: Customer -->
+<div class="mb" id="mCust">
+  <div class="mbox">
+    <div class="mh"><h3 id="mCustTitle">เพิ่มผู้ใช้น้ำ</h3><button class="mc" onclick="closeM('mCust')">x</button></div>
+    <div class="mbody">
+      <div class="fg">
+        <div class="fgroup"><label>รหัสมิเตอร์ *</label><input type="text" id="mCid" placeholder="เช่น M001"></div>
+        <div class="fgroup"><label>ชื่อ-นามสกุล *</label><input type="text" id="mCname" placeholder="ชื่อผู้ใช้น้ำ"></div>
+        <div class="fgroup full"><label>ที่อยู่</label><input type="text" id="mCaddr" placeholder="บ้านเลขที่ หมู่ที่..."></div>
+        <div class="fgroup"><label>โทรศัพท์</label><input type="text" id="mCphone" placeholder="08XXXXXXXX"></div>
+        <div class="fgroup"><label>ราคาต่อหน่วย (บาท)</label><input type="number" id="mCprice" value="8" min="0"></div>
+        <div class="fgroup"><label>ค่าบำรุงรักษา (บาท)</label><input type="number" id="mCmaint" value="50" min="0"></div>
+        <div class="fgroup"><label>สถานะมิเตอร์</label>
+          <select id="mCstatus"><option value="ปกติ">ปกติ</option><option value="เสีย">เสีย</option><option value="งดใช้งาน">งดใช้งาน</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bout" onclick="closeM('mCust')">ยกเลิก</button><button class="btn bp2" onclick="submitCustomer()"><i class="fa-solid fa-save"></i> บันทึก</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Invoice -->
+<div class="mb" id="mInv">
+  <div class="mbox">
+    <div class="mh"><h3>สร้างใบแจ้งหนี้</h3><button class="mc" onclick="closeM('mInv')">x</button></div>
+    <div class="mbody">
+      <div class="fg">
+        <div class="fgroup"><label>เดือน (YYYY-MM) *</label><input type="month" id="mInvMonth"></div>
+        <div class="fgroup"><label>สร้างสำหรับ</label><select id="mInvTarget"><option value="all">ทุกมิเตอร์</option></select></div>
+      </div>
+      <div class="info-box mt12" style="background:#f0fdf4;color:#065f46">
+        <i class="fa-solid fa-info-circle"></i> ระบบจะดึงข้อมูลการใช้น้ำในเดือนที่เลือกมาคำนวณอัตโนมัติ
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bout" onclick="closeM('mInv')">ยกเลิก</button><button class="btn bsuc" onclick="submitGenInvoice()"><i class="fa-solid fa-file-plus"></i> สร้าง</button></div>
+  </div>
+</div>
+
+<!-- MODAL: Payment -->
+<div class="mb" id="mPay">
+  <div class="mbox">
+    <div class="mh"><h3>บันทึกการชำระเงิน</h3><button class="mc" onclick="closeM('mPay')">x</button></div>
+    <div class="mbody">
+      <div id="payInfo" class="info-box" style="background:#f0f9ff;margin-bottom:14px"></div>
+      <div class="fg">
+        <div class="fgroup"><label>ยอดชำระ (บาท) *</label><input type="number" id="mPayAmt" min="0"></div>
+        <div class="fgroup"><label>วิธีชำระ</label>
+          <select id="mPayMethod"><option value="cash">เงินสด</option><option value="transfer">โอนเงิน</option><option value="QR">QR Code</option></select>
+        </div>
+        <div class="fgroup"><label>รับเงินโดย</label><input type="text" id="mPayRcv" value="เจ้าหน้าที่"></div>
+        <div class="fgroup"><label>หมายเหตุ</label><input type="text" id="mPayNote"></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bout" onclick="closeM('mPay')">ยกเลิก</button><button class="btn bsuc" onclick="submitPayment()"><i class="fa-solid fa-check"></i> ยืนยันชำระเงิน</button></div>
+  </div>
+</div>
+
+<!-- MODAL: User -->
+<div class="mb" id="mUser">
+  <div class="mbox">
+    <div class="mh"><h3 id="mUserTitle">เพิ่มผู้ใช้งาน</h3><button class="mc" onclick="closeM('mUser')">x</button></div>
+    <div class="mbody">
+      <div class="fg">
+        <div class="fgroup"><label>ชื่อผู้ใช้ (username) *</label><input type="text" id="muUser" placeholder="ภาษาอังกฤษ+ตัวเลข"></div>
+        <div class="fgroup"><label>ชื่อแสดงผล *</label><input type="text" id="muDisplay" placeholder="ชื่อ-นามสกุล"></div>
+        <div class="fgroup"><label>รหัสผ่าน *</label><input type="password" id="muPass" placeholder="อย่างน้อย 6 ตัวอักษร"></div>
+        <div class="fgroup"><label>สิทธิ์การใช้งาน *</label>
+          <select id="muRole">
+            <option value="viewer">ดูข้อมูลอย่างเดียว (viewer)</option>
+            <option value="recorder">บันทึกข้อมูล (recorder)</option>
+            <option value="admin">ผู้ดูแลระบบ (admin)</option>
+          </select>
+        </div>
+        <div class="fgroup full" id="muActGrp" style="display:none"><label>สถานะบัญชี</label>
+          <select id="muActive"><option value="true">เปิดใช้งาน</option><option value="false">ปิดใช้งาน</option></select>
+        </div>
+      </div>
+      <div class="info-box mt12" style="background:#f8fafc;color:var(--muted)">
+        <b>admin</b> = ทุกฟีเจอร์ + จัดการผู้ใช้งาน |
+        <b>recorder</b> = บันทึก/สร้างใบแจ้งหนี้/ชำระเงิน |
+        <b>viewer</b> = ดูอย่างเดียว
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn bout" onclick="closeM('mUser')">ยกเลิก</button><button class="btn bp2" onclick="submitUser()"><i class="fa-solid fa-save"></i> บันทึก</button></div>
+  </div>
+</div>
+
+<div id="alerts"></div>
+<div class="lov" id="lov"><div class="lbox"><div class="spin"></div><span id="lovMsg">กำลังประมวลผล...</span></div></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+var gCustomers=[], gInvoices=[], gUsages=[], gPayments=[], gSysUsers=[];
+var gUser=null; // { token, user_id, username, display_name, role }
+var editCust=null, editUsr=null, curPayInv=null, uChart=null;
+
+var PAGE_TITLES={ dashboard:'แดชบอร์ด', customers:'จัดการผู้ใช้น้ำ', usage:'บันทึกมิเตอร์', invoices:'ใบแจ้งหนี้', payments:'ชำระเงิน', users:'จัดการผู้ใช้งาน', search:'ผลการค้นหา' };
+var ROLE_LBL={ admin:'Admin', recorder:'Recorder', viewer:'Viewer' };
+var ROLE_CLS={ admin:'ra', recorder:'rr', viewer:'rv' };
+
+function canWrite(){ return gUser && (gUser.role==='admin'||gUser.role==='recorder'); }
+function canDelete(){ return gUser && gUser.role==='admin'; }
+function canAdmin(){ return gUser && gUser.role==='admin'; }
+
+// ============================================================
+// SESSION
+// ============================================================
+function saveSession(d){ try{ localStorage.setItem('wms_sess',JSON.stringify(d)); }catch(e){} }
+function loadSession(){ try{ var s=localStorage.getItem('wms_sess'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function clearSession(){ try{ localStorage.removeItem('wms_sess'); }catch(e){} }
+
+// ============================================================
+// LOGIN / LOGOUT
+// ============================================================
+function doLogin(){
+  var u=document.getElementById('lUser').value.trim();
+  var p=document.getElementById('lPass').value;
+  var e=document.getElementById('lErr');
+  e.textContent='';
+  if(!u||!p){ e.textContent='กรุณากรอกชื่อผู้ใช้และรหัสผ่าน'; return; }
+  showLoad('กำลังเข้าสู่ระบบ...');
+  google.script.run
+    .withSuccessHandler(function(r){
+      hideLoad();
+      var res=JSON.parse(r);
+      if(res.success){ gUser=res.data; saveSession(res.data); bootApp(); }
+      else e.textContent=res.message;
+    })
+    .withFailureHandler(function(err){ hideLoad(); e.textContent=err.message; })
+    .login(JSON.stringify({username:u, password:p}));
+}
+
+function doLogout(){
+  if(!confirm('ต้องการออกจากระบบ?')) return;
+  var tok=gUser?gUser.token:'';
+  clearSession(); gUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('lPass').value='';
+  if(tok) google.script.run.logout(tok);
+}
+
+function bootApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('app').style.display='flex';
+
+  document.getElementById('sbName').textContent=gUser.display_name||gUser.username;
+  var sb=document.getElementById('sbBadge');
+  sb.textContent=ROLE_LBL[gUser.role]||gUser.role;
+  sb.className='ubadge '+(ROLE_CLS[gUser.role]||'');
+
+  var tr=document.getElementById('tbRole');
+  tr.textContent=ROLE_LBL[gUser.role]||gUser.role;
+  tr.className='tb-role '+(ROLE_CLS[gUser.role]||'');
+
+  document.getElementById('uBy').value=gUser.display_name||gUser.username;
+  document.getElementById('mPayRcv').value=gUser.display_name||gUser.username;
+
+  // Role UI
+  var isAdmin=canAdmin();
+  document.getElementById('ni-users').style.display=isAdmin?'':'none';
+  document.getElementById('nlAdmin').style.display=isAdmin?'':'none';
+  if(gUser.role==='viewer'){
+    document.getElementById('ni-customers').classList.add('off');
+    document.getElementById('ni-usage').classList.add('off');
+  }
+
+  loadDashboard();
+  loadCustomers();
+  loadUsage();
+  loadInvoices();
+  loadPayments();
+  if(isAdmin) loadSysUsers();
+}
+
+// Auto check session
+window.addEventListener('load', function(){
+  var s=loadSession();
+  if(s&&s.token){
+    showLoad('กำลังตรวจสอบ...');
+    google.script.run
+      .withSuccessHandler(function(r){
+        hideLoad();
+        var res=JSON.parse(r);
+        if(res.success){ gUser=Object.assign({},s,res.data); bootApp(); }
+        else clearSession();
+      })
+      .withFailureHandler(function(){ hideLoad(); clearSession(); })
+      .verifyToken(s.token);
+  }
+});
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function goPage(pg){
+  if(gUser.role==='viewer'&&(pg==='customers'||pg==='usage')){ showAlert('คุณไม่มีสิทธิ์เข้าถึงหน้านี้','warn'); return; }
+  if(pg==='users'&&!canAdmin()){ showAlert('เฉพาะ Admin เท่านั้น','warn'); return; }
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('act'); });
+  document.querySelectorAll('.ni').forEach(function(n){ n.classList.remove('act'); });
+  var el=document.getElementById('pg-'+pg);
+  if(el) el.classList.add('act');
+  var ni=document.getElementById('ni-'+pg);
+  if(ni) ni.classList.add('act');
+  document.getElementById('pgTitle').textContent=PAGE_TITLES[pg]||pg;
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function showLoad(msg){ document.getElementById('lovMsg').textContent=msg||'กำลังประมวลผล...'; document.getElementById('lov').classList.add('show'); }
+function hideLoad(){ document.getElementById('lov').classList.remove('show'); }
+function openM(id){ document.getElementById(id).classList.add('show'); }
+function closeM(id){ document.getElementById(id).classList.remove('show'); }
+
+function showAlert(msg, type){
+  type=type||'ok';
+  var icons={ ok:'fa-check-circle', err:'fa-circle-xmark', warn:'fa-triangle-exclamation' };
+  var el=document.createElement('div');
+  el.className='alert '+type;
+  el.innerHTML='<i class="fa-solid '+icons[type]+'"></i> '+msg;
+  document.getElementById('alerts').appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3500);
+}
+
+function gasCall(fn, param, cb){
+  showLoad();
+  var ok=function(r){
+    hideLoad();
+    try{ cb(typeof r==='string'?JSON.parse(r):r); }
+    catch(e){ showAlert('เกิดข้อผิดพลาดในการรับข้อมูล','err'); }
+  };
+  var fail=function(e){ hideLoad(); showAlert(e.message,'err'); };
+  var runner=google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+  if(param!==undefined) runner[fn](param); else runner[fn]();
+}
+
+function fN(n){ return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fD(d){
+  if(!d) return '-';
+  var dt=new Date(d);
+  if(isNaN(dt.getTime())) return String(d);
+  return dt.toLocaleDateString('th-TH',{year:'numeric',month:'short',day:'numeric'});
+}
+function sBadge(s){
+  if(s==='paid') return '<span class="badge bs"><i class="fa-solid fa-check"></i> ชำระแล้ว</span>';
+  if(s==='unpaid') return '<span class="badge bd"><i class="fa-solid fa-clock"></i> ค้างชำระ</span>';
+  if(s==='ปกติ') return '<span class="badge bs">ปกติ</span>';
+  if(s==='เสีย') return '<span class="badge bd">เสีย</span>';
+  if(s==='งดใช้งาน') return '<span class="badge bg">งดใช้งาน</span>';
+  return '<span class="badge bi">'+s+'</span>';
+}
+function rBadge(r){
+  if(r==='admin') return '<span class="badge bp">Admin</span>';
+  if(r==='recorder') return '<span class="badge bc">Recorder</span>';
+  if(r==='viewer') return '<span class="badge bs">Viewer</span>';
+  return '<span class="badge bg">'+r+'</span>';
+}
+function mTh(m){ return m==='cash'?'เงินสด':m==='transfer'?'โอนเงิน':m==='QR'?'QR Code':m||'-'; }
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function loadDashboard(){
+  gasCall('getDashboardData', undefined, function(res){
+    if(!res.success){ showAlert(res.message,'err'); return; }
+    var d=res.data;
+    document.getElementById('vName').textContent=d.village_name?'ระบบน้ำประปา'+d.village_name:'ระบบน้ำประปาหมู่บ้าน';
+    document.getElementById('dashMonth').textContent='เดือน '+d.this_month;
+    document.getElementById('s1').textContent=d.total_customers;
+    document.getElementById('s2').textContent='฿'+fN(d.monthly_revenue);
+    document.getElementById('s3').textContent=d.unpaid_count+' ราย';
+    document.getElementById('s4').textContent=d.broken_meters+' เครื่อง';
+    if(d.broken_meters>0) document.getElementById('s4').style.color='var(--danger)';
+    document.getElementById('s5').textContent='฿'+fN(d.this_month_water_cost);
+    document.getElementById('s6').textContent='฿'+fN(d.this_month_maint_fee);
+    document.getElementById('s7').textContent=Number(d.this_month_units||0).toLocaleString('th-TH');
+    document.getElementById('s8').textContent='฿'+fN(d.this_month_total_amount);
+    var nb=document.getElementById('ubadge');
+    if(d.unpaid_count>0){ nb.textContent=d.unpaid_count; nb.style.display=''; } else nb.style.display='none';
+
+    if(uChart) uChart.destroy();
+    uChart=new Chart(document.getElementById('usageChart').getContext('2d'),{
+      type:'bar',
+      data:{ labels:d.monthly_usage.map(function(m){ return m.month; }),
+        datasets:[{ label:'หน่วย', data:d.monthly_usage.map(function(m){ return m.usage; }),
+          backgroundColor:'rgba(59,130,246,.7)', borderColor:'rgba(59,130,246,1)', borderWidth:1, borderRadius:5 }] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{ display:false } },
+        scales:{ y:{ beginAtZero:true }, x:{ grid:{ display:false } } } }
+    });
+
+    var ul=document.getElementById('unpaidList');
+    if(!d.top_unpaid||!d.top_unpaid.length){
+      ul.innerHTML='<div class="empty"><i class="fa-solid fa-check-circle" style="color:var(--success)"></i>ไม่มีรายการค้างชำระ</div>';
+    } else {
+      var rows='';
+      for(var i=0;i<d.top_unpaid.length;i++){
+        var u=d.top_unpaid[i];
+        rows+='<tr><td style="padding:10px 12px"><div style="font-weight:600;font-size:.875rem">'+u.name+'</div><div style="font-size:.72rem;color:var(--muted)">'+u.meter_id+' - '+u.month+'</div></td><td style="padding:10px 12px;text-align:right;font-weight:700;color:var(--danger)">฿'+fN(u.amount)+'</td></tr>';
+      }
+      ul.innerHTML='<table style="width:100%"><tbody>'+rows+'</tbody></table>';
+    }
+  });
+}
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+function loadCustomers(){
+  gasCall('getCustomers', undefined, function(res){
+    if(!res.success) return;
+    gCustomers=res.data;
+    renderCTable(gCustomers);
+    fillMeterSel();
+  });
+}
+
+function renderCTable(data){
+  var tb=document.getElementById('ctable');
+  if(!data.length){ tb.innerHTML='<tr><td colspan="8"><div class="empty"><i class="fa-solid fa-users"></i>ยังไม่มีข้อมูล</div></td></tr>'; return; }
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var c=data[i];
+    var btns='';
+    if(canWrite()) btns+='<button class="btn bout bsm bic" onclick="openEditC('+i+')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button> ';
+    if(canDelete()) btns+='<button class="btn bdng bsm bic" onclick="delC(\''+c.meter_id+'\',\''+c.name+'\')" title="ลบ"><i class="fa-solid fa-trash"></i></button>';
+    if(!canWrite()) btns='<span style="font-size:.72rem;color:var(--muted)">ดูอย่างเดียว</span>';
+    html+='<tr><td class="mono">'+c.meter_id+'</td><td>'+c.name+'</td><td style="font-size:.78rem;color:var(--muted)">'+(c.address||'-')+'</td><td>'+(c.phone||'-')+'</td><td style="text-align:right">฿'+fN(c.price_per_unit)+'</td><td style="text-align:right">฿'+fN(c.maintenance_fee)+'</td><td>'+sBadge(c.meter_status)+'</td><td><div class="dflex" style="gap:4px">'+btns+'</div></td></tr>';
+  }
+  tb.innerHTML=html;
+  document.getElementById('btnAddC').style.display=canWrite()?'':'none';
+}
+
+function filterC(){
+  var q=document.getElementById('csearch').value.toLowerCase();
+  var st=document.getElementById('cstatus').value;
+  var filtered=[];
+  for(var i=0;i<gCustomers.length;i++){
+    var c=gCustomers[i];
+    var match=(!q||(String(c.meter_id)).toLowerCase().indexOf(q)>=0||(String(c.name)).toLowerCase().indexOf(q)>=0||(String(c.phone)).toLowerCase().indexOf(q)>=0);
+    var matchSt=(!st||c.meter_status===st);
+    if(match&&matchSt) filtered.push(c);
+  }
+  renderCTable(filtered);
+}
+
+function fillMeterSel(){
+  var sel=document.getElementById('uMeter');
+  var inv=document.getElementById('mInvTarget');
+  var html='<option value="">-- เลือกมิเตอร์ --</option>';
+  var himl='<option value="all">ทุกมิเตอร์</option>';
+  for(var i=0;i<gCustomers.length;i++){
+    var c=gCustomers[i];
+    if(c.meter_status==='งดใช้งาน') continue;
+    html+='<option value="'+c.meter_id+'">'+c.meter_id+' - '+c.name+'</option>';
+    himl+='<option value="'+c.meter_id+'">'+c.meter_id+' - '+c.name+'</option>';
+  }
+  sel.innerHTML=html;
+  if(inv) inv.innerHTML=himl;
+}
+
+function openAddCustomer(){
+  if(!canWrite()){ showAlert('คุณไม่มีสิทธิ์','warn'); return; }
+  editCust=null;
+  document.getElementById('mCustTitle').textContent='เพิ่มผู้ใช้น้ำ';
+  document.getElementById('mCid').value='';
+  document.getElementById('mCname').value='';
+  document.getElementById('mCaddr').value='';
+  document.getElementById('mCphone').value='';
+  document.getElementById('mCprice').value='8';
+  document.getElementById('mCmaint').value='50';
+  document.getElementById('mCstatus').value='ปกติ';
+  document.getElementById('mCid').removeAttribute('readonly');
+  openM('mCust');
+}
+
+function openEditC(idx){
+  if(!canWrite()){ showAlert('คุณไม่มีสิทธิ์','warn'); return; }
+  editCust=gCustomers[idx];
+  document.getElementById('mCustTitle').textContent='แก้ไขข้อมูลผู้ใช้น้ำ';
+  document.getElementById('mCid').value=editCust.meter_id;
+  document.getElementById('mCid').setAttribute('readonly','readonly');
+  document.getElementById('mCname').value=editCust.name;
+  document.getElementById('mCaddr').value=editCust.address||'';
+  document.getElementById('mCphone').value=editCust.phone||'';
+  document.getElementById('mCprice').value=editCust.price_per_unit;
+  document.getElementById('mCmaint').value=editCust.maintenance_fee;
+  document.getElementById('mCstatus').value=editCust.meter_status||'ปกติ';
+  openM('mCust');
+}
+
+function submitCustomer(){
+  var d={ meter_id:document.getElementById('mCid').value.trim(), name:document.getElementById('mCname').value.trim(),
+    address:document.getElementById('mCaddr').value.trim(), phone:document.getElementById('mCphone').value.trim(),
+    price_per_unit:document.getElementById('mCprice').value, maintenance_fee:document.getElementById('mCmaint').value,
+    meter_status:document.getElementById('mCstatus').value };
+  if(!d.meter_id||!d.name){ showAlert('กรุณากรอกรหัสมิเตอร์และชื่อ','warn'); return; }
+  var fn=editCust?'updateCustomer':'addCustomer';
+  gasCall(fn, JSON.stringify(d), function(res){
+    if(res.success){ showAlert(res.message,'ok'); closeM('mCust'); loadCustomers(); }
+    else showAlert(res.message,'err');
+  });
+}
+
+function delC(meterId, name){
+  if(!canDelete()){ showAlert('เฉพาะ Admin เท่านั้น','warn'); return; }
+  if(!confirm('ยืนยันลบผู้ใช้น้ำ: '+name+'?')) return;
+  gasCall('deleteCustomer', meterId, function(res){
+    if(res.success){ showAlert(res.message,'ok'); loadCustomers(); }
+    else showAlert(res.message,'err');
+  });
+}
+
+// ============================================================
+// USAGE
+// ============================================================
+function loadUsage(){
+  gasCall('getUsage', undefined, function(res){
+    if(!res.success) return;
+    gUsages=res.data;
+    renderUHistory(gUsages.slice(-10).reverse());
+  });
+}
+
+function renderUHistory(data){
+  var tb=document.getElementById('uhistory');
+  if(!data.length){ tb.innerHTML='<tr><td colspan="5"><div class="empty"><i class="fa-solid fa-tachometer-alt"></i>ยังไม่มีการบันทึก</div></td></tr>'; return; }
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var u=data[i];
+    html+='<tr><td class="mono">'+u.meter_id+'</td><td style="font-size:.78rem">'+fD(u.record_date)+'</td><td>'+Number(u.last_meter).toLocaleString()+'</td><td>'+Number(u.current_meter).toLocaleString()+'</td><td><b>'+Number(u.units_used).toLocaleString()+'</b></td></tr>';
+  }
+  tb.innerHTML=html;
+}
+
+function onMeterChange(){
+  var meterId=document.getElementById('uMeter').value;
+  if(!meterId){ document.getElementById('uCname').value=''; document.getElementById('uLast').value=''; document.getElementById('calcBox').style.display='none'; return; }
+  for(var i=0;i<gCustomers.length;i++){
+    if(gCustomers[i].meter_id===meterId){ document.getElementById('uCname').value=gCustomers[i].name; break; }
+  }
+  gasCall('getLastMeterReading', meterId, function(res){
+    if(res.success){ document.getElementById('uLast').value=res.data.last_meter||0; calcU(); }
+  });
+}
+
+function calcU(){
+  var meterId=document.getElementById('uMeter').value;
+  var last=parseFloat(document.getElementById('uLast').value)||0;
+  var cur=parseFloat(document.getElementById('uCurrent').value)||0;
+  var box=document.getElementById('calcBox');
+  if(!meterId||!cur){ box.style.display='none'; return; }
+  var cust=null;
+  for(var i=0;i<gCustomers.length;i++){ if(gCustomers[i].meter_id===meterId){ cust=gCustomers[i]; break; } }
+  var units=cur-last;
+  var price=cust?parseFloat(cust.price_per_unit):8;
+  var maint=cust?parseFloat(cust.maintenance_fee):50;
+  var water=units*price;
+  box.style.display='';
+  document.getElementById('cUnits').textContent=units+' หน่วย';
+  document.getElementById('cWater').textContent='฿'+fN(water);
+  document.getElementById('cMaint').textContent='฿'+fN(maint);
+  document.getElementById('cTotal').textContent='฿'+fN(water+maint);
+}
+
+function submitUsage(){
+  if(!canWrite()){ showAlert('คุณไม่มีสิทธิ์บันทึกข้อมูล','warn'); return; }
+  var meterId=document.getElementById('uMeter').value;
+  var cur=document.getElementById('uCurrent').value;
+  if(!meterId||!cur){ showAlert('กรุณาเลือกมิเตอร์และกรอกเลขมิเตอร์','warn'); return; }
+  var d={ meter_id:meterId, last_meter:document.getElementById('uLast').value,
+    current_meter:cur, recorded_by:document.getElementById('uBy').value, note:document.getElementById('uNote').value };
+  gasCall('saveUsage', JSON.stringify(d), function(res){
+    if(res.success){ showAlert('บันทึกสำเร็จ! ใช้น้ำ '+res.data.units_used+' หน่วย','ok'); clearUForm(); loadUsage(); }
+    else showAlert(res.message,'err');
+  });
+}
+
+function clearUForm(){
+  document.getElementById('uMeter').value='';
+  document.getElementById('uCname').value='';
+  document.getElementById('uLast').value='';
+  document.getElementById('uCurrent').value='';
+  document.getElementById('uNote').value='';
+  document.getElementById('calcBox').style.display='none';
+}
+
+// ============================================================
+// INVOICES
+// ============================================================
+function loadInvoices(){
+  gasCall('getInvoices', undefined, function(res){
+    if(!res.success) return;
+    gInvoices=res.data;
+    fillMonthFilter();
+    renderITable(gInvoices);
+  });
+}
+
+function fillMonthFilter(){
+  var months=[];
+  for(var i=0;i<gInvoices.length;i++){
+    if(months.indexOf(gInvoices[i].month)<0) months.push(gInvoices[i].month);
+  }
+  months.sort().reverse();
+  var sel=document.getElementById('invMF'); if(!sel) return;
+  var html='<option value="">เดือนทั้งหมด</option>';
+  for(var j=0;j<months.length;j++) html+='<option value="'+months[j]+'">'+months[j]+'</option>';
+  sel.innerHTML=html;
+}
+
+function renderITable(data){
+  var tb=document.getElementById('itable');
+  if(!data.length){ tb.innerHTML='<tr><td colspan="10"><div class="empty"><i class="fa-solid fa-file-invoice"></i>ยังไม่มีใบแจ้งหนี้</div></td></tr>'; return; }
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var inv=data[i];
+    var btns='';
+    if(inv.status==='unpaid'&&canWrite()) btns='<button class="btn bsuc bsm" onclick="openPay('+i+')"><i class="fa-solid fa-money-bill"></i> ชำระ</button> ';
+    btns+='<button class="btn bout bsm bic" onclick="printInv(\''+inv.invoice_id+'\')" title="พิมพ์"><i class="fa-solid fa-print"></i></button>';
+    html+='<tr><td class="mono" style="font-size:.72rem">'+inv.invoice_id+'</td><td class="mono">'+inv.meter_id+'</td><td>'+(inv.customer_name||'-')+'</td><td>'+inv.month+'</td><td style="text-align:right">'+Number(inv.units_used||0).toLocaleString()+'</td><td style="text-align:right">฿'+fN(inv.water_cost)+'</td><td style="text-align:right">฿'+fN(inv.maintenance_fee)+'</td><td style="text-align:right;font-weight:700">฿'+fN(inv.total_amount)+'</td><td>'+sBadge(inv.status)+'</td><td><div class="dflex" style="gap:4px">'+btns+'</div></td></tr>';
+  }
+  tb.innerHTML=html;
+  document.getElementById('btnGenInv').style.display=canWrite()?'':'none';
+}
+
+function filterInv(){
+  var month=document.getElementById('invMF').value;
+  var status=document.getElementById('invSF').value;
+  var filtered=[];
+  for(var i=0;i<gInvoices.length;i++){
+    if((!month||gInvoices[i].month===month)&&(!status||gInvoices[i].status===status)) filtered.push(gInvoices[i]);
+  }
+  renderITable(filtered);
+}
+
+function openGenInvoice(){
+  if(!canWrite()){ showAlert('คุณไม่มีสิทธิ์','warn'); return; }
+  var now=new Date();
+  document.getElementById('mInvMonth').value=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2);
+  openM('mInv');
+}
+
+function submitGenInvoice(){
+  var month=document.getElementById('mInvMonth').value;
+  var target=document.getElementById('mInvTarget').value;
+  if(!month){ showAlert('กรุณาเลือกเดือน','warn'); return; }
+  var fn=target==='all'?'generateAllInvoices':'generateInvoice';
+  var param=target==='all'?month:JSON.stringify({ meter_id:target, month:month });
+  gasCall(fn, param, function(res){
+    if(res.success){ showAlert(res.message,'ok'); closeM('mInv'); loadInvoices(); loadDashboard(); }
+    else showAlert(res.message,'err');
+  });
+}
+
+function printInv(invId){
+  var inv=null;
+  for(var i=0;i<gInvoices.length;i++){ if(gInvoices[i].invoice_id===invId){ inv=gInvoices[i]; break; } }
+  if(!inv) return;
+  var w=window.open('','_blank');
+  w.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>ใบแจ้งหนี้ '+inv.invoice_id+'</title><style>body{font-family:sans-serif;max-width:400px;margin:0 auto;padding:20px;} h2{text-align:center;border-bottom:2px solid #333;padding-bottom:8px;} .row{display:flex;justify-content:space-between;padding:5px 0;} .total{font-weight:bold;font-size:1.1rem;border-top:1px solid #333;margin-top:8px;padding-top:8px;} .center{text-align:center;}</style></head><body><h2>ใบแจ้งหนี้ค่าน้ำประปา</h2><div class="center">เลขที่: '+inv.invoice_id+'</div><br><div class="row"><span>มิเตอร์:</span><span>'+inv.meter_id+'</span></div><div class="row"><span>ชื่อ:</span><span>'+(inv.customer_name||'-')+'</span></div><div class="row"><span>เดือน:</span><span>'+inv.month+'</span></div><div class="row"><span>หน่วยที่ใช้:</span><span>'+Number(inv.units_used||0).toLocaleString()+' หน่วย</span></div><div class="row"><span>ค่าน้ำ:</span><span>฿'+fN(inv.water_cost)+'</span></div><div class="row"><span>ค่าบำรุงรักษา:</span><span>฿'+fN(inv.maintenance_fee)+'</span></div><div class="row total"><span>ยอดรวม:</span><span>฿'+fN(inv.total_amount)+'</span></div><div class="row"><span>สถานะ:</span><span>'+(inv.status==='paid'?'ชำระแล้ว':'ค้างชำระ')+'</span></div><br><div class="center">กรุณาชำระเงินภายในวันที่ 15 ของทุกเดือน</div><script>window.print();window.close();<\/script></body></html>');
+}
+
+// ============================================================
+// PAYMENTS
+// ============================================================
+function loadPayments(){
+  gasCall('getInvoices', undefined, function(invRes){
+    if(!invRes.success) return;
+    gInvoices=invRes.data;
+    renderPending();
+    gasCall('getPayments', undefined, function(payRes){
+      if(!payRes.success) return;
+      gPayments=payRes.data;
+      renderPayHist();
+    });
+  });
+}
+
+function renderPending(){
+  var tb=document.getElementById('pendTable');
+  var unpaid=[];
+  for(var i=0;i<gInvoices.length;i++){ if(gInvoices[i].status==='unpaid') unpaid.push(gInvoices[i]); }
+  if(!unpaid.length){ tb.innerHTML='<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-check-circle" style="color:var(--success)"></i>ไม่มีรายการค้างชำระ</div></td></tr>'; return; }
+  var html='';
+  for(var j=0;j<unpaid.length;j++){
+    var inv=unpaid[j];
+    var btn=canWrite()?'<button class="btn bsuc bsm" onclick="openPay2(\''+inv.invoice_id+'\')">ชำระ</button>':'<span style="font-size:.72rem;color:var(--muted)">ดูอย่างเดียว</span>';
+    html+='<tr><td><div style="font-weight:600;font-size:.875rem">'+(inv.customer_name||'-')+'</div><div style="font-size:.72rem;color:var(--muted)">'+inv.meter_id+'</div></td><td>'+inv.month+'</td><td style="text-align:right;font-weight:700;color:var(--danger)">฿'+fN(inv.total_amount)+'</td><td>'+btn+'</td></tr>';
+  }
+  tb.innerHTML=html;
+}
+
+function renderPayHist(){
+  var tb=document.getElementById('payHist');
+  if(!gPayments.length){ tb.innerHTML='<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-receipt"></i>ยังไม่มีประวัติ</div></td></tr>'; return; }
+  var recent=gPayments.slice(-20).reverse();
+  var html='';
+  for(var i=0;i<recent.length;i++){
+    var p=recent[i];
+    var invName=p.invoice_id;
+    for(var j=0;j<gInvoices.length;j++){ if(gInvoices[j].invoice_id===p.invoice_id){ invName=gInvoices[j].customer_name||p.invoice_id; break; } }
+    html+='<tr><td style="font-size:.78rem">'+fD(p.payment_date)+'</td><td style="font-size:.875rem">'+invName+'</td><td style="text-align:right;font-weight:600;color:var(--success)">฿'+fN(p.amount)+'</td><td>'+mTh(p.method)+'</td></tr>';
+  }
+  tb.innerHTML=html;
+}
+
+function openPay(idx){ openPayByInv(gInvoices[idx]); }
+function openPay2(invId){
+  for(var i=0;i<gInvoices.length;i++){ if(gInvoices[i].invoice_id===invId){ openPayByInv(gInvoices[i]); return; } }
+}
+
+function openPayByInv(inv){
+  if(!canWrite()){ showAlert('คุณไม่มีสิทธิ์','warn'); return; }
+  curPayInv=inv;
+  document.getElementById('payInfo').innerHTML='<b style="font-size:1rem">'+(inv.customer_name||inv.meter_id)+'</b><br>มิเตอร์: <b>'+inv.meter_id+'</b> | เดือน: <b>'+inv.month+'</b><br><span style="font-size:1.05rem;color:var(--primary)">ยอดที่ต้องชำระ: <b>฿'+fN(inv.total_amount)+'</b></span>';
+  document.getElementById('mPayAmt').value=inv.total_amount;
+  openM('mPay');
+}
+
+function submitPayment(){
+  if(!curPayInv) return;
+  var amt=parseFloat(document.getElementById('mPayAmt').value);
+  if(!amt||amt<=0){ showAlert('กรุณากรอกยอดชำระ','warn'); return; }
+  var d={ invoice_id:curPayInv.invoice_id, meter_id:curPayInv.meter_id, amount:amt,
+    method:document.getElementById('mPayMethod').value, receiver:document.getElementById('mPayRcv').value,
+    note:document.getElementById('mPayNote').value };
+  gasCall('recordPayment', JSON.stringify(d), function(res){
+    if(res.success){ showAlert('บันทึกการชำระเงินสำเร็จ!','ok'); closeM('mPay'); loadPayments(); loadInvoices(); loadDashboard(); }
+    else showAlert(res.message,'err');
+  });
+}
+
+// ============================================================
+// SYSTEM USERS
+// ============================================================
+function loadSysUsers(){
+  gasCall('getUsers', undefined, function(res){
+    if(!res.success) return;
+    gSysUsers=res.data;
+    renderUTable(gSysUsers);
+  });
+}
+
+function renderUTable(data){
+  var tb=document.getElementById('utable');
+  if(!data.length){ tb.innerHTML='<tr><td colspan="7"><div class="empty">ไม่มีข้อมูล</div></td></tr>'; return; }
+  var html='';
+  for(var i=0;i<data.length;i++){
+    var u=data[i];
+    var isSelf=u.user_id===gUser.user_id;
+    var active=(u.active===true||u.active==='TRUE'||u.active==='true');
+    var delBtn=isSelf?'<span style="font-size:.7rem;color:var(--muted)">(บัญชีตัวเอง)</span>':'<button class="btn bdng bsm bic" onclick="delSysUser(\''+u.user_id+'\',\''+u.username+'\')" title="ลบ"><i class="fa-solid fa-trash"></i></button>';
+    html+='<tr><td class="mono" style="font-size:.72rem">'+u.user_id+'</td><td style="font-weight:600">'+u.username+'</td><td>'+(u.display_name||'-')+'</td><td>'+rBadge(u.role)+'</td><td>'+(active?'<span class="badge bs">เปิดใช้งาน</span>':'<span class="badge bg">ปิดใช้งาน</span>')+'</td><td style="font-size:.78rem">'+fD(u.last_login)+'</td><td><div class="dflex" style="gap:4px"><button class="btn bout bsm bic" onclick="openEditUser('+i+')" title="แก้ไข"><i class="fa-solid fa-pen"></i></button> '+delBtn+'</div></td></tr>';
+  }
+  tb.innerHTML=html;
+}
+
+function openAddUser(){
+  editUsr=null;
+  document.getElementById('mUserTitle').textContent='เพิ่มผู้ใช้งาน';
+  document.getElementById('muUser').value='';
+  document.getElementById('muDisplay').value='';
+  document.getElementById('muPass').value='';
+  document.getElementById('muPass').placeholder='อย่างน้อย 6 ตัวอักษร';
+  document.getElementById('muRole').value='viewer';
+  document.getElementById('muUser').removeAttribute('readonly');
+  document.getElementById('muActGrp').style.display='none';
+  openM('mUser');
+}
+
+function openEditUser(idx){
+  editUsr=gSysUsers[idx];
+  document.getElementById('mUserTitle').textContent='แก้ไขผู้ใช้งาน';
+  document.getElementById('muUser').value=editUsr.username;
+  document.getElementById('muUser').setAttribute('readonly','readonly');
+  document.getElementById('muDisplay').value=editUsr.display_name||'';
+  document.getElementById('muPass').value='';
+  document.getElementById('muPass').placeholder='เว้นว่างไว้ถ้าไม่เปลี่ยนรหัสผ่าน';
+  document.getElementById('muRole').value=editUsr.role||'viewer';
+  document.getElementById('muActive').value=String(editUsr.active==='TRUE'||editUsr.active===true);
+  document.getElementById('muActGrp').style.display='';
+  openM('mUser');
+}
+
+function submitUser(){
+  if(editUsr){
+    var d={ user_id:editUsr.user_id, display_name:document.getElementById('muDisplay').value.trim(), role:document.getElementById('muRole').value, active:document.getElementById('muActive').value==='true' };
+    var pw=document.getElementById('muPass').value;
+    if(pw){ if(pw.length<6){ showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร','warn'); return; } d.password=pw; }
+    gasCall('updateUser', JSON.stringify(d), function(res){ if(res.success){ showAlert(res.message,'ok'); closeM('mUser'); loadSysUsers(); } else showAlert(res.message,'err'); });
+  } else {
+    var nd={ username:document.getElementById('muUser').value.trim().toLowerCase(), display_name:document.getElementById('muDisplay').value.trim(), password:document.getElementById('muPass').value, role:document.getElementById('muRole').value };
+    if(!nd.username||!nd.display_name||!nd.password){ showAlert('กรุณากรอกข้อมูลให้ครบ','warn'); return; }
+    if(nd.password.length<6){ showAlert('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร','warn'); return; }
+    gasCall('addUser', JSON.stringify(nd), function(res){ if(res.success){ showAlert(res.message,'ok'); closeM('mUser'); loadSysUsers(); } else showAlert(res.message,'err'); });
+  }
+}
+
+function delSysUser(userId, username){
+  if(userId===gUser.user_id){ showAlert('ไม่สามารถลบบัญชีตัวเองได้','warn'); return; }
+  if(!confirm('ยืนยันลบผู้ใช้งาน: '+username+'?')) return;
+  gasCall('deleteUser', userId, function(res){ if(res.success){ showAlert(res.message,'ok'); loadSysUsers(); } else showAlert(res.message,'err'); });
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+var stimer=null;
+function handleSearch(q){
+  clearTimeout(stimer);
+  if(!q||q.length<2) return;
+  stimer=setTimeout(function(){
+    document.getElementById('sqText').textContent='ผลการค้นหา: "'+q+'"';
+    gasCall('searchAll', q, function(res){
+      if(!res.success) return;
+      var html='';
+      var cus=res.data.customers, inv=res.data.invoices;
+      if(cus.length){
+        var rows='';
+        for(var i=0;i<cus.length;i++) rows+='<tr><td class="mono">'+cus[i].meter_id+'</td><td>'+cus[i].name+'</td><td>'+(cus[i].phone||'-')+'</td><td>'+sBadge(cus[i].meter_status)+'</td></tr>';
+        html+='<div class="card" style="margin-bottom:14px"><div class="ch"><span>ผู้ใช้น้ำ ('+cus.length+')</span></div><div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>มิเตอร์</th><th>ชื่อ</th><th>โทรศัพท์</th><th>สถานะ</th></tr></thead><tbody>'+rows+'</tbody></table></div></div></div>';
+      }
+      if(inv.length){
+        var irows='';
+        for(var j=0;j<inv.length;j++) irows+='<tr><td class="mono" style="font-size:.72rem">'+inv[j].invoice_id+'</td><td>'+(inv[j].customer_name||'-')+'</td><td>'+inv[j].month+'</td><td>฿'+fN(inv[j].total_amount)+'</td><td>'+sBadge(inv[j].status)+'</td></tr>';
+        html+='<div class="card"><div class="ch"><span>ใบแจ้งหนี้ ('+inv.length+')</span></div><div class="cb" style="padding:0"><div class="tw"><table><thead><tr><th>เลขที่</th><th>ชื่อ</th><th>เดือน</th><th>ยอด</th><th>สถานะ</th></tr></thead><tbody>'+irows+'</tbody></table></div></div></div>';
+      }
+      if(!cus.length&&!inv.length) html='<div class="empty" style="background:#fff;border-radius:12px;padding:40px"><i class="fa-solid fa-search"></i>ไม่พบข้อมูลที่ค้นหา</div>';
+      document.getElementById('sResults').innerHTML=html;
+      goPage('search');
+    });
+  }, 400);
+}
+</script>
+</body>
+</html>
